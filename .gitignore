@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+*.egg-info/
+.DS_Store
+logs/
+*.log
+airflow/logs/
+airflow/plugins/
+airflow/airflow.db
+.airflow/
