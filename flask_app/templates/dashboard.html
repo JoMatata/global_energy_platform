@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Global Energy Platform</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #0f1117;
+            color: #e0e0e0;
+            padding: 2rem;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 0.25rem;
+        }
+
+        .subtitle {
+            color: #888;
+            font-size: 0.9rem;
+            margin-bottom: 2rem;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: #1a1d27;
+            border: 1px solid #2a2d3a;
+            border-radius: 10px;
+            padding: 1.25rem;
+        }
+
+        .card h2 {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: #888;
+            margin-bottom: 0.5rem;
+        }
+
+        .card .value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #4ade80;
+        }
+
+        .card .label {
+            font-size: 0.8rem;
+            color: #666;
+            margin-top: 0.25rem;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 0.2rem 0.75rem;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .status-success { background: #14532d; color: #4ade80; }
+        .status-failure { background: #450a0a; color: #f87171; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+
+        th {
+            text-align: left;
+            padding: 0.6rem 1rem;
+            background: #12141e;
+            color: #888;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.7rem;
+            letter-spacing: 0.05em;
+        }
+
+        td {
+            padding: 0.6rem 1rem;
+            border-bottom: 1px solid #1e2130;
+            color: #ccc;
+        }
+
+        tr:hover td { background: #1e2130; }
+
+        .section-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #fff;
+            margin: 1.5rem 0 0.75rem;
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 0.15rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .tag-electricity { background: #1e3a5f; color: #60a5fa; }
+        .tag-petroleum   { background: #3b1f00; color: #fb923c; }
+        .tag-natural_gas { background: #1a2e1a; color: #4ade80; }
+    </style>
+</head>
+<body>
+
+    <h1>⚡ Global Energy Platform</h1>
+    <p class="subtitle">Real-time energy price intelligence powered by EIA data</p>
+
+    <!-- Pipeline Status Cards -->
+    {% if report and report.latest_run %}
+    {% set run = report.latest_run %}
+    <div class="grid">
+        <div class="card">
+            <h2>Pipeline Status</h2>
+            <div class="value">
+                <span class="status-badge {% if run.status == 'success' %}status-success{% else %}status-failure{% endif %}">
+                    {{ run.status | upper }}
+                </span>
+            </div>
+            <div class="label">Batch {{ run.batch_id[:8] }}...</div>
+        </div>
+        <div class="card">
+            <h2>Records Processed</h2>
+            <div class="value">{{ run.total_valid }}</div>
+            <div class="label">Valid records in last run</div>
+        </div>
+        <div class="card">
+            <h2>Records Upserted</h2>
+            <div class="value">{{ run.total_upserted }}</div>
+            <div class="label">New records written to DB</div>
+        </div>
+        <div class="card">
+            <h2>Duration</h2>
+            <div class="value">{{ "%.1f"|format(run.duration_seconds) }}s</div>
+            <div class="label">Pipeline execution time</div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Latest Prices Tables -->
+    {% for product_type, records in prices.items() %}
+    {% if records %}
+    <div class="section-title">
+        <span class="tag tag-{{ product_type }}">{{ product_type | replace('_', ' ') | upper }}</span>
+        Latest Prices — {{ records[0].period }}
+    </div>
+    <div class="card">
+        <table>
+            <thead>
+                <tr>
+                    <th>Area</th>
+                    <th>Price</th>
+                    <th>Unit</th>
+                    <th>Currency</th>
+                    <th>Source</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in records[:20] %}
+                <tr>
+                    <td>{{ record.area_name }}</td>
+                    <td>{{ record.price }}</td>
+                    <td>{{ record.unit }}</td>
+                    <td>{{ record.currency }}</td>
+                    <td>{{ record.source }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% if records | length > 20 %}
+        <p style="color:#666; font-size:0.8rem; padding: 0.5rem 1rem;">
+            Showing 20 of {{ records | length }} records
+        </p>
+        {% endif %}
+    </div>
+    {% endif %}
+    {% endfor %}
+
+</body>
+</html>
